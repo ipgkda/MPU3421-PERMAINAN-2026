@@ -1456,8 +1456,8 @@ function binaBorangModerasi() {
             <td class="c r" id="c_${i}">-</td>
             <td class="c"><input type="number" step="0.1" min="0" max="100" value="" onchange="kiraBorang(${i})" id="d_${i}"></td>
             <td class="c r" id="e_${i}">-</td>
-            <td class="c"><input type="number" step="0.1" value="0" onchange="kiraBorang(${i})" id="f_${i}"></td>
-            <td class="c r" id="g_${i}"><b>${d.markah.toFixed(1)}</b></td>
+            <td class="c"><input type="number" step="0.1" value="" onchange="kiraBorang(${i})" id="f_${i}"></td>
+            <td class="c r" id="g_${i}"></td>
         </tr>`).join('');
 
     document.getElementById('borangCetak').innerHTML = `
@@ -1527,11 +1527,7 @@ function kiraBorang(i) {
     // (d) wajib diisi jika |c| >= 5
     const dEl = document.getElementById(`d_${i}`);
     if (dEl) dEl.parentElement.className = 'c' + (c !== null && Math.abs(c) >= 5 && d === null ? ' perlu2' : '');
-    // (g) = a jika f kosong/0; jika f > 0 => a+f ; f < 0 => a-f  (f ialah "penyelarasan (+/-)")
-    let g = a;
-    if (a !== null && f !== null && f !== 0) g = Number((a + f).toFixed(1));
-    const gEl = document.getElementById(`g_${i}`);
-    if (gEl && g !== null) gEl.innerHTML = `<b>${Math.max(0, Math.min(100, g)).toFixed(1)}</b>`;
+    // (g) Markah akhir TIDAK dipaparkan / dikira di sini — dimasukkan secara manual
 }
 
 function bacaBorang() {
@@ -1540,8 +1536,7 @@ function bacaBorang() {
         const a = v(`a_${i}`), b = v(`b_${i}`), d2 = v(`d_${i}`), f = v(`f_${i}`);
         const c = (a !== null && b !== null) ? Number((b - a).toFixed(1)) : null;
         const e = (a !== null && d2 !== null) ? Number((d2 - a).toFixed(1)) : null;
-        let g = a; if (a !== null && f !== null && f !== 0) g = Number((a + f).toFixed(1));
-        return { bil: i + 1, angkaGiliran: pd.angkaGiliran || '', nama: pd.nama, kelas: pd.kelasPermainan, a, b, c, d: d2, e, f: f === null ? 0 : f, g: null /* (g) dikira manual — tidak diisi dalam borang */, pensyarah: pd.pensyarah };
+        return { bil: i + 1, angkaGiliran: pd.angkaGiliran || '', nama: pd.nama, kelas: pd.kelasPermainan, a, b, c, d: d2, e, f: (f === null || f === 0) ? null : f, g: null /* (g) dikira manual — tidak diisi dalam borang */, pensyarah: pd.pensyarah };
     });
 }
 
