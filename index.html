@@ -1541,7 +1541,7 @@ function bacaBorang() {
         const c = (a !== null && b !== null) ? Number((b - a).toFixed(1)) : null;
         const e = (a !== null && d2 !== null) ? Number((d2 - a).toFixed(1)) : null;
         let g = a; if (a !== null && f !== null && f !== 0) g = Number((a + f).toFixed(1));
-        return { bil: i + 1, angkaGiliran: pd.angkaGiliran || '', nama: pd.nama, kelas: pd.kelasPermainan, a, b, c, d: d2, e, f: f === null ? 0 : f, g: g === null ? null : Math.max(0, Math.min(100, g)), pensyarah: pd.pensyarah };
+        return { bil: i + 1, angkaGiliran: pd.angkaGiliran || '', nama: pd.nama, kelas: pd.kelasPermainan, a, b, c, d: d2, e, f: f === null ? 0 : f, g: null /* (g) dikira manual — tidak diisi dalam borang */, pensyarah: pd.pensyarah };
     });
 }
 
