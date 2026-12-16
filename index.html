@@ -538,7 +538,7 @@
                 </div>
                 <div class="overflow-x-auto border rounded-xl bg-white">
                     <table class="academic-table text-center">
-                        <thead><tr><th>Bil</th><th>Nama Pelajar</th><th>Kelas - Permainan</th><th>Markah (%)</th><th>Gred</th><th>Pensyarah Penilai</th></tr></thead>
+                        <thead><tr><th>Bil</th><th>Nama Pelajar</th><th>Kelas - Permainan</th><th>Markah (%)</th><th>Gred</th><th>Pensyarah Penilai</th><th>Kelompok</th></tr></thead>
                         <tbody id="moderationBody"></tbody>
                     </table>
                 </div>
@@ -1328,7 +1328,7 @@ async function loadModeration() {
                     <div class="mt-1 text-slate-600">Frontend: v${VERSI_FRONTEND} · Backend: <b>${o.versiBackend || 'tiada versi (lapuk)'}</b> · Pilihan: ${senaraiGame.length ? senaraiGame.join(', ') : 'Semua'}</div>`;
                 kotak.classList.remove('hidden');
             }
-            tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-left">
+            tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-left">
                 <div class="font-bold text-rose-700 mb-1"><i class="fas fa-cloud-upload-alt me-1"></i> Backend perlu di-deploy semula</div>
                 <div class="text-xs text-slate-600">${semak.mesej}</div>
                 <div class="text-[11px] text-slate-500 mt-1">Data pelajar <b>TIDAK kosong</b> — ini masalah versi, bukan data. Satu permainan berfungsi kerana format tanpa "|" masih difahami backend lama.</div>
@@ -1337,7 +1337,17 @@ async function loadModeration() {
             window.__sampelModerasi = [];
             return;
         }
-        const samples = o.samples || [];
+        // Susun: Cemerlang (tinggi) → Sederhana → Lemah (rendah); dalam kelompok, markah tertinggi dahulu
+        const URUTAN_KELOMPOK = { tinggi: 0, sederhana: 1, rendah: 2 };
+        const LABEL_KELOMPOK = {
+            tinggi:    { teks: 'Cemerlang', kelas: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            sederhana: { teks: 'Sederhana', kelas: 'bg-amber-50 text-amber-700 border-amber-200' },
+            rendah:    { teks: 'Lemah',     kelas: 'bg-rose-50 text-rose-700 border-rose-200' }
+        };
+        const samples = (o.samples || []).slice().sort((a, b) =>
+            (URUTAN_KELOMPOK[a.kelompok] ?? 3) - (URUTAN_KELOMPOK[b.kelompok] ?? 3) || Number(b.markah) - Number(a.markah));
+        const bilKelompok = { tinggi: 0, sederhana: 0, rendah: 0 };
+        samples.forEach(s => { if (s.kelompok in bilKelompok) bilKelompok[s.kelompok]++; });
         window.__sampelModerasi = samples;   // cache untuk borang (mengandungi angkaGiliran)
         const totalDitapis = Number(o.jumlahDitapis) || samples.length;
         if (info) {
@@ -1356,6 +1366,7 @@ async function loadModeration() {
                 <div class="font-bold text-blue-900 mb-1"><i class="fas fa-list-ol me-1"></i>Kaedah pemilihan ${samples.length} sampel${o.bilanganMaks ? ` (had ${o.bilanganMaks})` : ''}</div>
                 <div>${o.kaedahPemilihan || ''}</div>
                 <div class="mt-1">Bil. A+ dalam tapisan: <b>${o.bilAP ?? '-'}</b> &nbsp;·&nbsp; Sampel per permainan: ${perTxt || '-'}</div>
+                <div class="mt-1">Kelompok: ${Object.keys(LABEL_KELOMPOK).map(k => `<span class="px-2 py-0.5 rounded border font-bold mr-1 ${LABEL_KELOMPOK[k].kelas}">${LABEL_KELOMPOK[k].teks}: ${bilKelompok[k]}</span>`).join('')}</div>
                 <div class="mt-1">${simpanTxt}</div>
                 <div class="mt-1 text-slate-400">Frontend v${VERSI_FRONTEND} · Backend v${semak.versi} · Sheet pelajar: <b>${o.namaSheetPelajar || '?'}</b></div>
                 ${o.giliranDitemui === false
@@ -1392,7 +1403,7 @@ async function loadModeration() {
             const nota = pilihanBermarkah.length
                 ? `<div class="mt-2 text-[11px] text-slate-600">Permainan yang <b>ada markah</b> dalam sheet: ${pilihanBermarkah.map(p => `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold mr-1">${p} (${adaMarkah[p]})</span>`).join('')}</div>`
                 : '';
-            tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-left">
+            tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-left">
                 <div class="font-bold text-amber-700 mb-1"><i class="fas fa-exclamation-triangle me-1"></i> Tiada sampel moderasi</div>
                 <div class="text-xs text-slate-600">${sebab}</div>${nota}
             </td></tr>`;
@@ -1407,9 +1418,10 @@ async function loadModeration() {
                 <td class="font-mono-score font-bold text-blue-700">${Number(s.markah).toFixed(1)}%</td>
                 <td class="font-serif-title font-bold">${s.gred}</td>
                 <td class="text-xs font-bold text-slate-700">${s.pensyarah || '-'}</td>
+                <td>${LABEL_KELOMPOK[s.kelompok] ? `<span class="px-2 py-0.5 rounded border text-xs font-bold ${LABEL_KELOMPOK[s.kelompok].kelas}">${LABEL_KELOMPOK[s.kelompok].teks}</span>` : '<span class="text-xs text-slate-400">-</span>'}</td>
             </tr>
         `).join('');
-    } catch(e) { tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-rose-500">Ralat memuat sampel moderasi.</td></tr>`; }
+    } catch(e) { tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-rose-500">Ralat memuat sampel moderasi.</td></tr>`; }
 }
 
 // ===================== BORANG MODERASI LAM-PT-04-02 =====================
@@ -1418,8 +1430,8 @@ let borangData = [];   // salinan sampel semasa borang dijana
 function binaBorangModerasi() {
     // Guna sampel yang SEDANG dipaparkan dalam jadual moderasi (tertib tertinggi dulu, maks 13)
     const rows = [...document.querySelectorAll('#moderationBody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()));
-    const data = rows.filter(c => c.length === 6 && c[0] && /^\d+$/.test(c[0])).map(c => ({
-        nama: c[1], kelasPermainan: c[2], markah: parseFloat(String(c[3]).replace('%', '')) || 0, gred: c[4], pensyarah: c[5]
+    const data = rows.filter(c => c.length === 7 && c[0] && /^\d+$/.test(c[0])).map(c => ({
+        nama: c[1], kelasPermainan: c[2], markah: parseFloat(String(c[3]).replace('%', '')) || 0, gred: c[4], pensyarah: c[5], kelompok: c[6]
     }));
     // Angka giliran hanya ada dalam respons backend (bukan dalam jadual) -> guna cache
     const cache = window.__sampelModerasi || [];
